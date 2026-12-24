@@ -10,13 +10,67 @@ service cloud.firestore {
 
     // Orders: Private read and create for the owner
     match /Orders/{orderId} {
+      // An order holds these fields and nothing else, so a client can't add
+      // its own total or discount.
+      function isValidOrder(order) {
+        return order.keys().hasOnly(['user_id', 'items', 'created_at', 'status'])
+          && order.status == 'pending'
+          && order.created_at == request.time
+          && order.items is list
+          && order.items.size() >= 1
+          // Rules can look up at most 10 documents per write, and each item
+          // needs one. Keep in step with MAX_ORDER_ITEMS in CartTypes.ts.
+          && order.items.size() <= 10
+          && hasNoRepeats(order.items)
+          && itemMatchesMenu(order.items, 0)
+          && itemMatchesMenu(order.items, 1)
+          && itemMatchesMenu(order.items, 2)
+          && itemMatchesMenu(order.items, 3)
+          && itemMatchesMenu(order.items, 4)
+          && itemMatchesMenu(order.items, 5)
+          && itemMatchesMenu(order.items, 6)
+          && itemMatchesMenu(order.items, 7)
+          && itemMatchesMenu(order.items, 8)
+          && itemMatchesMenu(order.items, 9);
+      }
+
+      // Rules have no loops, so isValidOrder calls this for every position.
+      function itemMatchesMenu(items, i) {
+        return items.size() <= i || isMenuItem(items[i]);
+      }
+
+      // Listing an item twice would get around the limit on its amount.
+      function hasNoRepeats(items) {
+        return [
+          idAt(items, 0), idAt(items, 1), idAt(items, 2), idAt(items, 3),
+          idAt(items, 4), idAt(items, 5), idAt(items, 6), idAt(items, 7),
+          idAt(items, 8), idAt(items, 9)
+        ].toSet().size() == 10;
+      }
+
+      // An unused position gives its own number, which never equals an id.
+      function idAt(items, i) {
+        return i < items.size() ? items[i].id : i;
+      }
+
+      function isMenuItem(item) {
+        let menu = get(/databases/$(database)/documents/Menu/$(item.id)).data;
+        return item.keys().hasOnly(['id', 'name', 'price', 'amount'])
+          && item.id == menu.id
+          && item.name == menu.name
+          && item.price == menu.price
+          && item.amount is int
+          && item.amount >= 1
+          && item.amount <= 99;
+      }
+
       // Allow user to read only their own orders
       allow read: if request.auth != null && request.auth.uid == resource.data.user_id;
 
       // Allow user to create an order for themselves
       allow create: if request.auth != null
         && request.resource.data.user_id == request.auth.uid
-        && request.resource.data.status == 'pending';
+        && isValidOrder(request.resource.data);
 
       // Once submitted, orders should not be modifiable by users
       allow update, delete: if false;

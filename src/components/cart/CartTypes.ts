@@ -5,6 +5,10 @@ export interface CartItemType {
   amount: number;
 }
 
+// Most different items one order can hold. firestore.rules looks up each item
+// in the menu and refuses larger orders, so keep the two in step.
+export const MAX_ORDER_ITEMS = 10;
+
 export interface CartState {
   items: CartItemType[];
   totalAmount: number;
