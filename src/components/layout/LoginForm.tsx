@@ -4,6 +4,7 @@ import React from "react";
 
 //Styles imports
 import type { LoginFormProps, ValidationResult } from "../../types/auth";
+import { isStrongPassword, PASSWORD_REQUIREMENTS } from "../../utils/password";
 import AnimatedButton from "../ui/AnimatedButton";
 //Component imports
 import AnimatedCard from "../ui/AnimatedCard";
@@ -60,21 +61,14 @@ const LoginForm = (props: LoginFormProps) => {
   };
 
   const checkPassword = (password: string): ValidationResult => {
-    // Enhanced password requirements: min 8 chars, uppercase, lowercase, number, special character
-    const hasUpperCase = /[A-Z]/.test(password);
-    const hasLowerCase = /[a-z]/.test(password);
-    const hasNumber = /[0-9]/.test(password);
-    const hasSpecialChar = /[!@#$%^&*()\-_=+]/.test(password);
-    const isLongEnough = password.length >= 8;
-
-    if (isLongEnough && hasUpperCase && hasLowerCase && hasNumber && hasSpecialChar) {
+    if (isStrongPassword(password)) {
       setPasswordValid(true);
       return { isValid: true, errors: [] };
     }
     setPasswordValid(false);
     return {
       isValid: false,
-      errors: ["Password must be at least 8 characters with uppercase, lowercase, number and special character"],
+      errors: [PASSWORD_REQUIREMENTS],
     };
   };
 
@@ -214,7 +208,7 @@ const LoginForm = (props: LoginFormProps) => {
                 transition={{ type: "spring", stiffness: 400 }}
                 aria-live="polite"
               >
-                Password must be at least 8 characters with uppercase, lowercase, number and special character
+                {PASSWORD_REQUIREMENTS}
               </motion.p>
             )}
           </div>

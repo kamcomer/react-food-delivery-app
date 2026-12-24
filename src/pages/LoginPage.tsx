@@ -6,7 +6,7 @@ import { useAuth } from "../contexts/AuthContext";
 import type { UserAction } from "../types/auth";
 
 const LoginPage = () => {
-  const { signInWithEmail, signUpWithEmail, signOut, isAuthenticated, isAnonymous } = useAuth();
+  const { signInWithEmail, signUpWithEmail, isAuthenticated, isAnonymous } = useAuth();
   const [userAction, setUserAction] = useState<UserAction>("SignIn");
   const navigate = useNavigate();
 
@@ -51,9 +51,6 @@ const LoginPage = () => {
 
     try {
       setError(null);
-      if (isAnonymous) {
-        await signOut();
-      }
       if (userAction === "SignUp") {
         await signUpWithEmail(email, password);
       } else {

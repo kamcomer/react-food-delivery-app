@@ -56,8 +56,8 @@ export function useUserOrders(userId: string | undefined): UseUserOrdersResult {
 
         setOrders(ordersData);
       } catch (err) {
-        const errorMessage = err instanceof Error ? err.message : 'Failed to fetch orders';
-        setError(errorMessage);
+        console.error('Failed to fetch orders:', err);
+        setError("We couldn't load your orders. Please try again later.");
       } finally {
         setLoading(false);
       }

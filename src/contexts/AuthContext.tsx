@@ -1,3 +1,4 @@
+import { FirebaseError } from 'firebase/app';
 import {
   createUserWithEmailAndPassword,
   EmailAuthProvider,
@@ -6,6 +7,7 @@ import {
   linkWithPopup,
   onAuthStateChanged,
   signInAnonymously,
+  signInWithCredential,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut as firebaseSignOut,
@@ -17,6 +19,7 @@ import {
   type ReactNode,
   useContext,
   useEffect,
+  useReducer,
   useState} from 'react';
 
 import { auth } from '../firebase/config';
@@ -33,8 +36,6 @@ interface AuthContextValue {
   signInWithEmail: (email: string, password: string) => Promise<void>;
   signUpWithEmail: (email: string, password: string, displayName?: string) => Promise<void>;
   signInWithGoogle: () => Promise<void>;
-  linkWithGoogle: () => Promise<void>;
-  linkWithEmail: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
 }
 
@@ -48,6 +49,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isExternalAuthInProgress, setIsExternalAuthInProgress] = useState(false);
+
+  // Linking upgrades the current Firebase user in place, so neither the user
+  // reference nor onAuthStateChanged tells React that isAnonymous has changed.
+  const [, refreshUser] = useReducer((revision: number) => revision + 1, 0);
 
   const isAuthenticated = user !== null;
   const isAnonymous = user?.isAnonymous ?? false;
@@ -83,10 +88,15 @@ export function AuthProvider({ children }: AuthProviderProps) {
   ): Promise<void> => {
     setIsExternalAuthInProgress(true);
     try {
-      const result = await createUserWithEmailAndPassword(auth, email, password);
+      // Upgrade a guest in place so the orders tied to their uid stay with them.
+      const guest = auth.currentUser?.isAnonymous ? auth.currentUser : null;
+      const result = guest
+        ? await linkWithCredential(guest, EmailAuthProvider.credential(email, password))
+        : await createUserWithEmailAndPassword(auth, email, password);
       if (displayName) {
         await updateProfile(result.user, { displayName });
       }
+      refreshUser();
     } finally {
       setIsExternalAuthInProgress(false);
     }
@@ -96,26 +106,27 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setIsExternalAuthInProgress(true);
     try {
       const provider = new GoogleAuthProvider();
-      await signInWithPopup(auth, provider);
+      const guest = auth.currentUser?.isAnonymous ? auth.currentUser : null;
+      if (!guest) {
+        await signInWithPopup(auth, provider);
+        return;
+      }
+
+      try {
+        await linkWithPopup(guest, provider);
+        refreshUser();
+      } catch (err) {
+        // This Google account already has a user, so sign in to it instead.
+        const credential =
+          err instanceof FirebaseError && err.code === 'auth/credential-already-in-use'
+            ? GoogleAuthProvider.credentialFromError(err)
+            : null;
+        if (!credential) throw err;
+        await signInWithCredential(auth, credential);
+      }
     } finally {
       setIsExternalAuthInProgress(false);
     }
-  };
-
-  const linkWithGoogle = async (): Promise<void> => {
-    if (!auth.currentUser) {
-      throw new Error('No user is currently signed in');
-    }
-    const provider = new GoogleAuthProvider();
-    await linkWithPopup(auth.currentUser, provider);
-  };
-
-  const linkWithEmail = async (email: string, password: string): Promise<void> => {
-    if (!auth.currentUser) {
-      throw new Error('No user is currently signed in');
-    }
-    const credential = EmailAuthProvider.credential(email, password);
-    await linkWithCredential(auth.currentUser, credential);
   };
 
   const signOut = async (): Promise<void> => {
@@ -132,8 +143,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
     signInWithEmail,
     signUpWithEmail,
     signInWithGoogle,
-    linkWithGoogle,
-    linkWithEmail,
     signOut
   };
 
