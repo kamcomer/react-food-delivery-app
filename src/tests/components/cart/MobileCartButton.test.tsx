@@ -10,13 +10,13 @@ describe("MobileCartButton", () => {
 
     vi.useFakeTimers();
     render(<MobileCartButton onClick={onClick} animate />);
-    expect(screen.queryByText(/cart/i)).not.toBeInTheDocument();
+    expect(screen.queryByText("Cart")).not.toBeInTheDocument();
 
     await act(async () => {
       vi.advanceTimersByTime(400);
     });
 
-    expect(screen.getByText(/cart/i)).toBeInTheDocument();
+    expect(screen.getByText("Cart")).toBeInTheDocument();
     vi.useRealTimers();
   });
 
@@ -24,6 +24,6 @@ describe("MobileCartButton", () => {
     const onClick = vi.fn();
 
     render(<MobileCartButton onClick={onClick} animate={false} />);
-    expect(screen.queryByText(/cart/i)).not.toBeInTheDocument();
+    expect(screen.queryByText("Cart")).not.toBeInTheDocument();
   });
 });

@@ -23,7 +23,7 @@ describe("MobileNavigation", () => {
     const openButton = screen.getByRole("button", { name: /open menu/i });
     await user.click(openButton);
 
-    expect(await screen.findByText(/close menu/i)).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: /close menu/i })).toBeInTheDocument();
   });
 
   test("closes menu when cart button is clicked", async () => {
@@ -47,6 +47,6 @@ describe("MobileNavigation", () => {
     const cartButton = await screen.findByText(/cart/i);
     await user.click(cartButton);
 
-    expect(screen.queryByText(/close menu/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /close menu/i })).not.toBeInTheDocument();
   });
 });

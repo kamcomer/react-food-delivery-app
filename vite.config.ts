@@ -11,6 +11,11 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     setupFiles: "./src/tests/setup.ts",
+    // Placeholders, so tests run without .env.local and never use real Firebase values
+    env: {
+      VITE_FIREBASE_API_KEY: "test-api-key",
+      VITE_FIREBASE_PROJECT_ID: "test-project"
+    },
     coverage: {
       provider: "v8",
       reporter: ["text", "html", "json-summary"],
