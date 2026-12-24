@@ -169,9 +169,9 @@ Only the site is deployed. After changing `firestore.rules` or `firestore.indexe
 npx firebase-tools@15 deploy --only firestore
 ```
 
-### Connect Firebase to GitHub (once)
+### Reconnect Firebase to GitHub
 
-Run this in a new clone. It creates a deploy key and saves it as the repository secret `FIREBASE_SERVICE_ACCOUNT_FOOD_DELIVERY_APP_DA15F`:
+This is already set up. If the deploy key is ever deleted or stops working, run this in a new clone. It creates a deploy key and saves it as the repository secret `FIREBASE_SERVICE_ACCOUNT_FOOD_DELIVERY_APP_DA15F`:
 
 ```bash
 npx firebase-tools@15 login
