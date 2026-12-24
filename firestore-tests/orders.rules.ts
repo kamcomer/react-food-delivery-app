@@ -159,6 +159,21 @@ describe("amounts and order size", () => {
     await assertFails(submitItems(...range(MAX_ITEMS + 1).map((n) => orderItem(n))));
   });
 
+  test("refuses the same item twice", async () => {
+    await assertFails(submitItems(orderItem(1), orderItem(1)));
+  });
+
+  test("refuses the same item at both ends of the largest order", async () => {
+    await assertFails(
+      submitItems(...range(MAX_ITEMS - 1).map((n) => orderItem(n)), orderItem(0))
+    );
+  });
+
+  test("refuses the same item under another spelling of its id", async () => {
+    await assertFails(submitItems(orderItem(1), orderItem(1, { id: "item-1/" })));
+    await assertFails(submitItems(orderItem(1), orderItem(1, { id: "/item-1" })));
+  });
+
   test("refuses items that aren't a list", async () => {
     await assertFails(submit(order({ items: { 0: orderItem(1) } })));
   });

@@ -21,6 +21,7 @@ service cloud.firestore {
           // Rules can look up at most 10 documents per write, and each item
           // needs one. Keep in step with MAX_ORDER_ITEMS in CartTypes.ts.
           && order.items.size() <= 10
+          && hasNoRepeats(order.items)
           && itemMatchesMenu(order.items, 0)
           && itemMatchesMenu(order.items, 1)
           && itemMatchesMenu(order.items, 2)
@@ -38,9 +39,24 @@ service cloud.firestore {
         return items.size() <= i || isMenuItem(items[i]);
       }
 
+      // Listing an item twice would get around the limit on its amount.
+      function hasNoRepeats(items) {
+        return [
+          idAt(items, 0), idAt(items, 1), idAt(items, 2), idAt(items, 3),
+          idAt(items, 4), idAt(items, 5), idAt(items, 6), idAt(items, 7),
+          idAt(items, 8), idAt(items, 9)
+        ].toSet().size() == 10;
+      }
+
+      // An unused position gives its own number, which never equals an id.
+      function idAt(items, i) {
+        return i < items.size() ? items[i].id : i;
+      }
+
       function isMenuItem(item) {
         let menu = get(/databases/$(database)/documents/Menu/$(item.id)).data;
         return item.keys().hasOnly(['id', 'name', 'price', 'amount'])
+          && item.id == menu.id
           && item.name == menu.name
           && item.price == menu.price
           && item.amount is int
