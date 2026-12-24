@@ -1,0 +1,50 @@
+name: Deploy database setup
+description: Deploy Firestore rules and indexes, and wait until new indexes are ready
+
+inputs:
+  service-account:
+    description: Service account key (JSON) with access to Firestore rules and indexes
+    required: true
+  dry-run:
+    description: Set to "true" to check the rules and the key's access without deploying
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        SERVICE_ACCOUNT: ${{ inputs.service-account }}
+        DRY_RUN: ${{ inputs.dry-run }}
+        PROJECT: food-delivery-app-da15f
+      run: |
+        key_file=$(mktemp)
+        trap 'rm -f "$key_file"' EXIT
+        printf '%s' "$SERVICE_ACCOUNT" > "$key_file"
+        unset SERVICE_ACCOUNT
+        export GOOGLE_APPLICATION_CREDENTIALS=$key_file
+
+        firebase() {
+          npx --yes firebase-tools@15 "$@" --project "$PROJECT" --non-interactive
+        }
+
+        if [ "$DRY_RUN" = true ]; then
+          firebase deploy --only firestore --dry-run
+          firebase firestore:indexes
+          exit
+        fi
+
+        # Without --force, this never deletes indexes that are missing from the file.
+        firebase deploy --only firestore
+
+        # Pages that need a new index fail until it is built, so publish after that.
+        for _ in {1..40}; do
+          indexes=$(firebase firestore:indexes --pretty)
+          if ! grep -qF '[CREATING]' <<< "$indexes"; then
+            exit
+          fi
+          echo "Waiting for indexes to finish building..."
+          sleep 15
+        done
+        echo "::error::Indexes are still building, so the site was not published. Run this workflow again once they are ready."
+        exit 1

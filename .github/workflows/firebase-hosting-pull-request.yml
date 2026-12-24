@@ -38,3 +38,10 @@ jobs:
           projectId: food-delivery-app-da15f
           expires: 7d
           firebaseToolsVersion: "15"
+
+      - name: Check Firestore rules and indexes
+        if: env.HAS_DEPLOY_KEY == 'true'
+        uses: ./.github/actions/deploy-database
+        with:
+          service-account: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_FOOD_DELIVERY_APP_DA15F }}
+          dry-run: "true"
