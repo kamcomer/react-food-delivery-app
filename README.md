@@ -154,6 +154,32 @@ docker build -t chrono-delivery .
 docker run -p 3000:3000 chrono-delivery
 ```
 
+## Deployment
+
+GitHub Actions deploys the site to Firebase Hosting:
+
+- Each pull request gets a preview link in a comment. Links expire after 7 days, and a new push refreshes them. Pull requests from forks don't get one.
+- Merging to `main` publishes the live site. You can also run **Publish site** by hand from the Actions tab.
+
+Previews use the live Firebase project, so an order placed on a preview is a real order.
+
+Only the site is deployed. After changing `firestore.rules` or `firestore.indexes.json`, deploy them yourself:
+
+```bash
+npx firebase-tools@15 deploy --only firestore
+```
+
+### Connect Firebase to GitHub (once)
+
+Run this in a new clone. It creates a deploy key and saves it as the repository secret `FIREBASE_SERVICE_ACCOUNT_FOOD_DELIVERY_APP_DA15F`:
+
+```bash
+npx firebase-tools@15 login
+npx firebase-tools@15 init hosting:github
+```
+
+Enter `kamcomer/react-food-delivery-app` as the repository, and answer **No** to the build script, overwrite and automatic deployment questions, because the workflows are already in `.github/workflows`. Then delete the clone.
+
 ## Available Scripts
 
 - `npm run dev` start Vite dev server

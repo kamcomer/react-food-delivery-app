@@ -1,0 +1,34 @@
+name: Build site
+description: Install dependencies and build the site into dist/ with the live Firebase web config
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v6
+      with:
+        node-version: 24
+        cache: npm
+
+    - run: npm ci
+      shell: bash
+
+    # Firebase Hosting serves the project's public web config at this address,
+    # so the VITE_FIREBASE_* values don't need to be stored in GitHub.
+    - name: Fetch Firebase web config
+      shell: bash
+      run: |
+        curl -sSf --retry 3 https://food-delivery-app-da15f.web.app/__/firebase/init.json |
+          jq -er '
+            if (.apiKey and .projectId) then
+              "VITE_FIREBASE_API_KEY=\(.apiKey)",
+              "VITE_FIREBASE_PROJECT_ID=\(.projectId)",
+              "VITE_FIREBASE_AUTH_DOMAIN=\(.authDomain)",
+              "VITE_FIREBASE_STORAGE_BUCKET=\(.storageBucket)",
+              "VITE_FIREBASE_MESSAGING_SENDER_ID=\(.messagingSenderId)",
+              "VITE_FIREBASE_APP_ID=\(.appId)"
+            else
+              error("Firebase web config is missing apiKey or projectId")
+            end' > .env.production.local
+
+    - run: npm run build
+      shell: bash
