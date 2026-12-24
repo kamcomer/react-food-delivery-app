@@ -16,6 +16,7 @@ describe("MobileNavigation", () => {
         loginStatus={false}
         isLightTheme={false}
         onToggleTheme={() => undefined}
+        onOpenAccount={() => undefined}
       />,
       { includeAuth: true, includeCart: true, includeRouter: true }
     );
@@ -37,6 +38,7 @@ describe("MobileNavigation", () => {
         loginStatus={false}
         isLightTheme={false}
         onToggleTheme={() => undefined}
+        onOpenAccount={() => undefined}
       />,
       { includeAuth: true, includeCart: true, includeRouter: true }
     );

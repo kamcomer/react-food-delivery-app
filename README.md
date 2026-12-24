@@ -30,7 +30,7 @@ A React + TypeScript food delivery frontend with Firebase-backed menu/order data
   3. Sign in with Google
   4. Anonymous sign-in
   5. Account linking (Google + email)
-  6. Account settings management
+  6. Account window with order history (guest orders are kept when a guest signs up)
 - Route handling:
   1. `/` redirects to `/home`
   2. `/home` home page

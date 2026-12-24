@@ -3,6 +3,7 @@ import { memo, useState } from "react";
 import { Link } from "react-router";
 
 import { compoundClasses } from "../../../utils/compoundClasses";
+import AccountSettings from "../../auth/AccountSettings";
 //Functional Imports
 import { useCart } from "../../cart/cart-context/CartContext";
 //Component Imports
@@ -20,6 +21,7 @@ interface NavigationBarProps {
 
 const NavigationBar = ({ loginStatus, isLightTheme, onToggleTheme }: NavigationBarProps) => {
   const [activeSection, setActiveSection] = useState('about-us');
+  const [accountOpen, setAccountOpen] = useState(false);
   const toggleCart = useCart().toggleCart;
 
   const navVariants: Variants = {
@@ -97,6 +99,10 @@ const NavigationBar = ({ loginStatus, isLightTheme, onToggleTheme }: NavigationB
               </AnimatedButton>
               <CartButton onCartStateChange={toggleCart} />
               <div className="hidden lg:flex">
+                <AnimatedButton variant="ghost" size="sm" onClick={() => { setAccountOpen(true); }}>
+                  <span className="material-icons md-18 mr-2">account_circle</span>
+                  Account
+                </AnimatedButton>
                 <AuthButtons loginStatus={loginStatus} />
               </div>
             </div>
@@ -111,7 +117,10 @@ const NavigationBar = ({ loginStatus, isLightTheme, onToggleTheme }: NavigationB
         loginStatus={loginStatus}
         isLightTheme={isLightTheme}
         onToggleTheme={onToggleTheme}
+        onOpenAccount={() => { setAccountOpen(true); }}
       />
+
+      <AccountSettings isOpen={accountOpen} onClose={() => { setAccountOpen(false); }} />
     </>
   );
 };

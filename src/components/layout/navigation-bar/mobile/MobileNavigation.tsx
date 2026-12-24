@@ -15,6 +15,7 @@ interface MobileNavigationProps {
   loginStatus: boolean;
   isLightTheme: boolean;
   onToggleTheme: () => void;
+  onOpenAccount: () => void;
 }
 
 const navItemVariants: Variants = {
@@ -39,7 +40,8 @@ const MobileNavigation: React.FC<MobileNavigationProps> = ({
   setActiveSection,
   loginStatus,
   isLightTheme,
-  onToggleTheme
+  onToggleTheme,
+  onOpenAccount
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -147,6 +149,20 @@ const MobileNavigation: React.FC<MobileNavigationProps> = ({
               </div>
               <div className="pb-4">
                 <MobileCartButton onClick={handleCartClick} animate={mobileMenuOpen} />
+              </div>
+              <div className="pb-4">
+                <AnimatedButton
+                  variant="outline"
+                  size="lg"
+                  className="w-full"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    onOpenAccount();
+                  }}
+                >
+                  <span className="material-icons md-18 mr-2">account_circle</span>
+                  Account
+                </AnimatedButton>
               </div>
               <AuthButtons
                 loginStatus={loginStatus}

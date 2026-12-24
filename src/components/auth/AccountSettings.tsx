@@ -2,8 +2,10 @@ import { motion, type Variants } from 'framer-motion';
 import { useState } from 'react';
 
 import { useAuth } from '../../contexts/AuthContext';
+import { isStrongPassword, PASSWORD_REQUIREMENTS } from '../../utils/password';
 import AnimatedButton from '../ui/AnimatedButton';
 import AnimatedModal from '../ui/AnimatedModal';
+import OrderHistory from './OrderHistory';
 
 const cardVariants: Variants = {
   initial: { opacity: 0, y: 20 },
@@ -16,7 +18,7 @@ interface AccountSettingsProps {
 }
 
 export default function AccountSettings({ isOpen, onClose }: AccountSettingsProps) {
-  const { user, isAnonymous, signInWithGoogle, linkWithGoogle, linkWithEmail, signOut } = useAuth();
+  const { user, isAnonymous, signInWithGoogle, signUpWithEmail, signOut } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -37,33 +39,20 @@ export default function AccountSettings({ isOpen, onClose }: AccountSettingsProp
     }
   };
 
-  const handleLinkGoogle = async (): Promise<void> => {
-    setError(null);
-    setLoading(true);
-    try {
-      await linkWithGoogle();
-      onClose();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to link Google account');
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const handleEmailSignUp = async (): Promise<void> => {
     if (password !== confirmPassword) {
       setError('Passwords do not match');
       return;
     }
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters');
+    if (!isStrongPassword(password)) {
+      setError(PASSWORD_REQUIREMENTS);
       return;
     }
 
     setError(null);
     setLoading(true);
     try {
-      await linkWithEmail(email, password);
+      await signUpWithEmail(email, password);
       onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to create account');
@@ -98,15 +87,17 @@ export default function AccountSettings({ isOpen, onClose }: AccountSettingsProp
         </div>
 
         {error && (
-          <div className="rounded-lg border border-danger/70 bg-danger/15 px-4 py-3 text-sm text-danger">
+          <div className="rounded-lg border border-danger/70 bg-danger/15 px-4 py-3 text-sm text-danger" role="alert">
             {error}
           </div>
         )}
 
-        {!isAnonymous && (
+        {user && <OrderHistory userId={user.uid} />}
+
+        {user && !isAnonymous && (
           <motion.div variants={cardVariants} initial="initial" animate="animate" className="space-y-4">
             <div className="p-4 rounded-lg border border-success/30 bg-success/10">
-              <p className="text-success text-sm">Your account is linked and secure</p>
+              <p className="text-success text-sm">Your orders are saved to this account</p>
             </div>
             <AnimatedButton
               variant="outline"
@@ -123,7 +114,7 @@ export default function AccountSettings({ isOpen, onClose }: AccountSettingsProp
         {isAnonymous && !showEmailForm && (
           <motion.div variants={cardVariants} initial="initial" animate="animate" className="space-y-4">
             <p className="text-text/70 text-center">
-              Create an account to save your order history and access from multiple devices.
+              Create an account to keep these orders and see them on your other devices.
             </p>
             <AnimatedButton
               variant="default"
@@ -173,7 +164,7 @@ export default function AccountSettings({ isOpen, onClose }: AccountSettingsProp
                 value={password}
                 onChange={(e) => { setPassword(e.target.value); }}
                 className="w-full px-3 py-2 bg-bg border border-border rounded-none focus:outline-none focus:border-primary text-text"
-                placeholder="At least 6 characters"
+                placeholder="At least 8 characters"
               />
             </div>
             <div>
@@ -212,19 +203,11 @@ export default function AccountSettings({ isOpen, onClose }: AccountSettingsProp
           </motion.div>
         )}
 
-        {isAnonymous && (
-          <motion.div variants={cardVariants} initial="initial" animate="animate">
-            <AnimatedButton
-              variant="ghost"
-              size="sm"
-              onClick={() => { void handleLinkGoogle(); }}
-              disabled={loading}
-              className="w-full text-text/60 hover:text-text"
-            >
-              Already have a Google account? Link it
-            </AnimatedButton>
-          </motion.div>
-        )}
+        <div className="text-center">
+          <AnimatedButton variant="ghost" size="sm" onClick={onClose}>
+            Close
+          </AnimatedButton>
+        </div>
       </div>
     </AnimatedModal>
   );
