@@ -11,6 +11,7 @@
     "test:run": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:ui": "vitest --ui",
+    "test:rules": "npx --yes firebase-tools@15 emulators:exec --only firestore --project demo-food-delivery \"vitest run --config vitest.rules.config.ts\"",
     "preview": "vite preview",
     "menu:bulk-add": "node scripts/add-menu-items.js --file"
   },
@@ -26,6 +27,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
+    "@firebase/rules-unit-testing": "^5.0.2",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
     "@testing-library/user-event": "^14.6.1",

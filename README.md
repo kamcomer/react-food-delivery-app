@@ -119,12 +119,17 @@ Document shape:
 ```json
 {
   "user_id": "firebase-uid",
-  "items": [...],
-  "total": 25.98,
+  "items": [
+    { "id": "item-1", "name": "Sushi Roll", "price": 12.99, "amount": 2 }
+  ],
   "status": "pending",
-  "created_at": "2024-01-01T00:00:00Z"
+  "created_at": "<server timestamp>"
 }
 ```
+
+The rules refuse an order unless every item's name and price match its `Menu`
+document. An order can hold 1 to 10 different items, with 1 to 99 of each, and
+no other fields. It has no stored total, so work it out from the items.
 
 ## Development with Mock Data
 
@@ -179,6 +184,12 @@ Run coverage:
 
 ```bash
 npm run test:coverage
+```
+
+Test the Firestore rules against a local emulator (needs Java 21 or later):
+
+```bash
+npm run test:rules
 ```
 
 ## Notes About Current State

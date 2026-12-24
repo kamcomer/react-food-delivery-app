@@ -1,4 +1,4 @@
-import { addDoc, collection, serverTimestamp } from "firebase/firestore";
+import { addDoc, collection, FirestoreError, serverTimestamp } from "firebase/firestore";
 import { AnimatePresence, motion, type Variants } from "framer-motion";
 import React, { useCallback } from "react";
 
@@ -8,7 +8,7 @@ import AnimatedButton from "../ui/AnimatedButton";
 import AnimatedModal from "../ui/AnimatedModal";
 import { useCart } from "./cart-context/CartContext";
 import CartItem from "./CartItem";
-import type { CartItemType } from "./CartTypes";
+import { type CartItemType, MAX_ORDER_ITEMS } from "./CartTypes";
 
 const cartItemVariants: Variants = {
   initial: { opacity: 0, x: 50, scale: 0.8 },
@@ -24,6 +24,14 @@ const cartItemVariants: Variants = {
     scale: 0.8,
     transition: { duration: 0.2 }
   }
+};
+
+const orderErrorMessage = (err: unknown): string => {
+  // The database refuses an order that doesn't match the current menu.
+  if (err instanceof FirestoreError && err.code === "permission-denied") {
+    return "We couldn't accept this order. The menu may have changed, so please refresh the page and add your items again.";
+  }
+  return err instanceof Error ? err.message : "Unknown error occurred";
 };
 
 const Cart: React.FC = () => {
@@ -42,6 +50,11 @@ const Cart: React.FC = () => {
 
   const submitOrderHandler = async (): Promise<void> => {
     if (isSubmitting) return;
+
+    if (cartState.items.length > MAX_ORDER_ITEMS) {
+      setError(`An order can have up to ${String(MAX_ORDER_ITEMS)} different items. Please remove some, or place a second order.`);
+      return;
+    }
 
     if (!isAuthenticated) {
       await signInAnonymous();
@@ -68,8 +81,7 @@ const Cart: React.FC = () => {
       setSuccessMessage("Order submitted successfully! We'll get your delivery on the way.");
 
     } catch (err: unknown) {
-      const errorMessage = err instanceof Error ? err.message : 'Unknown error occurred';
-      setError(errorMessage);
+      setError(orderErrorMessage(err));
       setSuccessMessage(null);
     } finally {
       setIsSubmitting(false);
