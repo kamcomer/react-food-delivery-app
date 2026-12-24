@@ -1,4 +1,5 @@
 import userEvent from "@testing-library/user-event";
+import * as firestore from "firebase/firestore";
 import { useEffect } from "react";
 import { vi } from "vitest";
 
@@ -67,10 +68,15 @@ describe("Cart", () => {
     expect(
       await screen.findByText(/order submitted successfully/i)
     ).toBeInTheDocument();
+    expect(firestore.addDoc).toHaveBeenCalledWith(
+      undefined,
+      expect.objectContaining({ user_id: "test-user", items: [item] })
+    );
   });
 
   test("shows error message when submission fails", async () => {
     const user = userEvent.setup();
+    vi.mocked(firestore.addDoc).mockRejectedValueOnce(new Error("Network unavailable"));
     
     render(
       <CartHarness />,
@@ -80,7 +86,7 @@ describe("Cart", () => {
     await user.click(screen.getByRole("button", { name: /submit order/i }));
 
     expect(
-      await screen.findByText(/http error/i)
+      await screen.findByText(/network unavailable/i)
     ).toBeInTheDocument();
   });
 

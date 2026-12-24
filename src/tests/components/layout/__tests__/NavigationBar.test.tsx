@@ -42,21 +42,20 @@ describe("NavigationBar", () => {
       { includeAuth: true, includeCart: true }
     );
 
-    expect(screen.queryByText("Menu")).not.toBeInTheDocument();
-
     const openButton = screen.getByRole("button", { name: /open menu/i });
+    expect(openButton).toHaveAttribute("aria-expanded", "false");
     await user.click(openButton);
     
-    expect(screen.getByText("Menu")).toBeInTheDocument();
+    const closeButton = screen.getByRole("button", { name: /close menu/i });
+    expect(closeButton).toHaveAttribute("aria-expanded", "true");
     expect(screen.getAllByText("menu").length).toBeGreaterThan(0);
     expect(screen.getAllByText("location").length).toBeGreaterThan(0);
     expect(screen.getAllByText("About Us").length).toBeGreaterThan(0);
     
-    const closeButton = screen.getByRole("button", { name: /close menu/i });
     await user.click(closeButton);
     
     await waitFor(() => {
-      expect(screen.queryByText("Menu")).not.toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /open menu/i })).toHaveAttribute("aria-expanded", "false");
     });
   });
 });

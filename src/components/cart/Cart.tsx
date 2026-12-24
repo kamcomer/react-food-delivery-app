@@ -3,7 +3,7 @@ import { AnimatePresence, motion, type Variants } from "framer-motion";
 import React, { useCallback } from "react";
 
 import { useAuth } from "../../contexts/AuthContext";
-import { db } from "../../firebase/config";
+import { auth, db } from "../../firebase/config";
 import AnimatedButton from "../ui/AnimatedButton";
 import AnimatedModal from "../ui/AnimatedModal";
 import { useCart } from "./cart-context/CartContext";
@@ -47,7 +47,9 @@ const Cart: React.FC = () => {
       await signInAnonymous();
     }
 
-    if (!user) {
+    // `user` is still null here if we only just signed in, so ask Firebase directly.
+    const customer = user ?? auth.currentUser;
+    if (!customer) {
       setError("Please sign in to place an order");
       return;
     }
@@ -57,7 +59,7 @@ const Cart: React.FC = () => {
     try {
       const ordersRef = collection(db, "Orders");
       await addDoc(ordersRef, {
-        user_id: user.uid,
+        user_id: customer.uid,
         items: cartState.items,
         created_at: serverTimestamp(),
         status: "pending"
