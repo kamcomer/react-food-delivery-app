@@ -1,0 +1,47 @@
+name: Preview site
+
+on: pull_request
+
+permissions:
+  checks: write
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    # Pull requests from forks can't read the deploy secret.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      HAS_DEPLOY_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_FOOD_DELIVERY_APP_DA15F != '' }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/build-site
+
+      - name: Explain missing preview
+        if: env.HAS_DEPLOY_KEY != 'true'
+        run: echo "::warning::No preview link, because Firebase isn't connected to GitHub yet. See Deployment in README.md."
+
+      - name: Deploy preview
+        if: env.HAS_DEPLOY_KEY == 'true'
+        uses: FirebaseExtended/action-hosting-deploy@29553fc0f0df023a63adbadd02d89f8e4011932a # v0.12.0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_FOOD_DELIVERY_APP_DA15F }}
+          projectId: food-delivery-app-da15f
+          expires: 7d
+          firebaseToolsVersion: "15"
+
+      - name: Check Firestore rules and indexes
+        if: env.HAS_DEPLOY_KEY == 'true'
+        uses: ./.github/actions/deploy-database
+        with:
+          service-account: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_FOOD_DELIVERY_APP_DA15F }}
+          dry-run: "true"

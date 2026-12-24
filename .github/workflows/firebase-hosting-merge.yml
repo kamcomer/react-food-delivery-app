@@ -1,0 +1,37 @@
+name: Publish site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-site
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/build-site
+
+      # Runs first, so a failure here leaves the live site as it was.
+      - name: Deploy Firestore rules and indexes
+        uses: ./.github/actions/deploy-database
+        with:
+          service-account: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_FOOD_DELIVERY_APP_DA15F }}
+
+      - name: Deploy to the live site
+        uses: FirebaseExtended/action-hosting-deploy@29553fc0f0df023a63adbadd02d89f8e4011932a # v0.12.0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_FOOD_DELIVERY_APP_DA15F }}
+          projectId: food-delivery-app-da15f
+          channelId: live
+          firebaseToolsVersion: "15"

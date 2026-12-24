@@ -154,6 +154,30 @@ docker build -t chrono-delivery .
 docker run -p 3000:3000 chrono-delivery
 ```
 
+## Deployment
+
+GitHub Actions deploys to Firebase:
+
+- Each pull request gets a preview link in a comment, and its Firestore rules are checked for errors. Links expire after 7 days, and a new push refreshes them. Pull requests from forks don't get one.
+- Merging to `main` deploys `firestore.rules` and `firestore.indexes.json`, waits for new indexes to build, and then publishes the live site. If the database step fails, the site isn't published. You can also run **Publish site** by hand from the Actions tab.
+
+Previews use the live Firebase project, so an order placed on a preview is a real order. They also use the live rules and indexes, not the ones in the pull request.
+
+Removing an index from `firestore.indexes.json` doesn't delete it from Firebase. Delete it in the Firebase console.
+
+### Reconnect Firebase to GitHub
+
+This is already set up. If the deploy key is ever deleted or stops working, run this in a new clone. It creates a deploy key and saves it as the repository secret `FIREBASE_SERVICE_ACCOUNT_FOOD_DELIVERY_APP_DA15F`:
+
+```bash
+npx firebase-tools@15 login
+npx firebase-tools@15 init hosting:github
+```
+
+Enter `kamcomer/react-food-delivery-app` as the repository, and answer **No** to the build script, overwrite and automatic deployment questions, because the workflows are already in `.github/workflows`. Then delete the clone.
+
+The key also needs access to Firestore. In [Google Cloud IAM](https://console.cloud.google.com/iam-admin/iam?project=food-delivery-app-da15f), add these roles to the `github-action-…` service account: **Firebase Rules Admin**, **Cloud Datastore Index Admin** and **Service Usage Consumer**.
+
 ## Available Scripts
 
 - `npm run dev` start Vite dev server
