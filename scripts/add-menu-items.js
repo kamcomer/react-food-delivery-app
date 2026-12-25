@@ -4,7 +4,7 @@ import console from "node:console";
 import { config } from "dotenv";
 import { fileURLToPath } from "url";
 import { dirname, join } from "path";
-import admin from "firebase-admin";
+import { cert, initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
 
 config({ path: join(dirname(fileURLToPath(import.meta.url)), "..", ".env.local") });
@@ -82,13 +82,13 @@ const uploadMenuItems = async (menuItems, { projectId, privateKey, clientEmail }
     ? privateKey.split('\\n').join('\n') 
     : privateKey;
   
-  const credential = admin.credential.cert({
+  const credential = cert({
     projectId,
     privateKey: formattedKey,
     clientEmail
   });
 
-  const app = admin.initializeApp({ credential, projectId });
+  const app = initializeApp({ credential, projectId });
   const db = getFirestore(app);
 
   const batch = db.batch();
