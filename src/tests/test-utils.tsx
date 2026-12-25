@@ -1,5 +1,5 @@
 import { render as rtlRender, type RenderOptions } from '@testing-library/react';
-import { BrowserRouter } from 'react-router-dom';
+import { BrowserRouter } from 'react-router';
 
 import CartCtxProvider from '../components/cart/cart-context/CartCtxProvider';
 import { AuthProvider } from '../contexts/AuthContext';

@@ -1,7 +1,7 @@
 import userEvent from "@testing-library/user-event";
 import { FirebaseError } from "firebase/app";
 import { signInWithPopup } from "firebase/auth";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { vi } from "vitest";
 
 import LoginPage from "../../../pages/LoginPage";
