@@ -1,5 +1,7 @@
 # Chrono Delivery (React Food Delivery App)
 
+**Live site:** https://food-delivery-app-da15f.web.app
+
 A React + TypeScript food delivery frontend with Firebase-backed menu/order data, Firebase authentication (email/password, Google, anonymous), animated UI components, and a cart flow.
 
 ## Tech Stack
