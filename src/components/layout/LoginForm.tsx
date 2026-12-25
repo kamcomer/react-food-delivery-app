@@ -112,7 +112,7 @@ const LoginForm = (props: LoginFormProps) => {
 
   return (
     <motion.div
-      className="min-h-screen flex items-center justify-center px-4 py-12"
+      className="min-h-screen flex items-center justify-center px-4 py-12 lg:pt-28"
       variants={formVariants}
       initial="initial"
       animate="animate"
@@ -274,6 +274,24 @@ const LoginForm = (props: LoginFormProps) => {
             </AnimatedButton>
           </motion.div>
         </form>
+
+        <div className="my-4 flex items-center gap-3 text-sm text-text/60">
+          <span className="h-px flex-1 bg-border/60" aria-hidden="true" />
+          or
+          <span className="h-px flex-1 bg-border/60" aria-hidden="true" />
+        </div>
+        <AnimatedButton
+          variant="outline"
+          size="sm"
+          className="w-full min-h-11"
+          onClick={props.onGoogleSignIn}
+          disabled={props.googleLoading}
+        >
+          <span className="material-icons md-18 mr-2" aria-hidden="true">public</span>
+          {props.userAction === "SignIn"
+            ? "Log in or create account with Google"
+            : "Create account with Google"}
+        </AnimatedButton>
 
         <motion.div
           className="mt-8 text-center"
