@@ -1,4 +1,6 @@
 import userEvent from "@testing-library/user-event";
+import { FirebaseError } from "firebase/app";
+import { signInWithPopup } from "firebase/auth";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { vi } from "vitest";
 
@@ -20,6 +22,7 @@ vi.mock("firebase/auth", async () => {
     ...actual,
     signInWithEmailAndPassword: vi.fn().mockResolvedValue({ user: { email: "user@test.com" } }),
     createUserWithEmailAndPassword: vi.fn().mockResolvedValue({ user: { email: "user@test.com" } }),
+    signInWithPopup: vi.fn(),
     onAuthStateChanged: vi.fn((_auth, callback) => {
       callback(null);
       return vi.fn();
@@ -82,4 +85,46 @@ test("Submits login form and navigates on success", async () => {
   await waitFor(() => {
     expect(mockNavigate).toHaveBeenCalledWith("/index");
   });
+});
+
+test("Creates an account with Google from the sign-up form", async () => {
+  vi.mocked(signInWithPopup).mockResolvedValue({} as never);
+  mockNavigate.mockClear();
+  const user = userEvent.setup();
+  renderLoginPage();
+
+  await user.click(screen.getByRole("button", { name: /sign up/i }));
+  await user.click(screen.getByRole("button", { name: /^(public)?\s*create account with google/i }));
+
+  expect(signInWithPopup).toHaveBeenCalled();
+  await waitFor(() => {
+    expect(mockNavigate).toHaveBeenCalledWith("/index");
+  });
+});
+
+test("Shows a friendly message when Google sign-in fails", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => undefined);
+  vi.mocked(signInWithPopup).mockRejectedValue(
+    new FirebaseError("auth/operation-not-allowed", "Firebase: Error")
+  );
+  const user = userEvent.setup();
+  renderLoginPage();
+
+  await user.click(screen.getByRole("button", { name: /with google/i }));
+
+  expect(await screen.findByRole("alert")).toHaveTextContent(/isn't available right now/i);
+});
+
+test("Shows no error when the Google window is closed", async () => {
+  vi.mocked(signInWithPopup).mockRejectedValue(
+    new FirebaseError("auth/popup-closed-by-user", "closed")
+  );
+  const user = userEvent.setup();
+  renderLoginPage();
+
+  const button = screen.getByRole("button", { name: /with google/i });
+  await user.click(button);
+
+  await waitFor(() => { expect(button).toBeEnabled(); });
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 });

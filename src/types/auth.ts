@@ -92,6 +92,8 @@ export interface LoginPageProps {
 // Login form props
 export interface LoginFormProps {
   onFormSubmit: (event: React.SyntheticEvent<HTMLFormElement>) => void;
+  onGoogleSignIn: () => void;
+  googleLoading?: boolean;
   onChangeUserAction: (action: UserAction) => void;
   userAction: UserAction;
   usernameInputRef: React.RefObject<HTMLInputElement | null>;

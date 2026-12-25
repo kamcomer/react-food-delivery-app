@@ -4,9 +4,10 @@ import { useNavigate } from "react-router";
 import LoginForm from "../components/layout/LoginForm";
 import { useAuth } from "../contexts/AuthContext";
 import type { UserAction } from "../types/auth";
+import { getGoogleAuthError } from "../utils/googleAuthError";
 
 const LoginPage = () => {
-  const { signInWithEmail, signUpWithEmail, isAuthenticated, isAnonymous } = useAuth();
+  const { signInWithEmail, signUpWithEmail, signInWithGoogle, isAuthenticated, isAnonymous } = useAuth();
   const [userAction, setUserAction] = useState<UserAction>("SignIn");
   const navigate = useNavigate();
 
@@ -15,19 +16,26 @@ const LoginPage = () => {
   const confPasswordRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, []);
-
-  useEffect(() => {
     if (isAuthenticated && !isAnonymous) {
       void navigate("/index");
     }
   }, [isAuthenticated, isAnonymous, navigate]);
 
   const [error, setError] = useState<string | null>(null);
+  const [googleLoading, setGoogleLoading] = useState(false);
+
+  const googleSignInHandler = async (): Promise<void> => {
+    setError(null);
+    setGoogleLoading(true);
+    try {
+      await signInWithGoogle();
+      void navigate("/index");
+    } catch (err) {
+      setError(getGoogleAuthError(err));
+    } finally {
+      setGoogleLoading(false);
+    }
+  };
 
   const userActionHandler = async (
     event: React.SyntheticEvent
@@ -69,6 +77,10 @@ const LoginPage = () => {
         onFormSubmit={(event) => {
           void userActionHandler(event);
         }}
+        onGoogleSignIn={() => {
+          void googleSignInHandler();
+        }}
+        googleLoading={googleLoading}
         onChangeUserAction={setUserAction}
         userAction={userAction}
         usernameInputRef={usernameRef}

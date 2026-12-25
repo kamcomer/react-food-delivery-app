@@ -24,6 +24,7 @@ const LoginFormHarness = ({
         event.preventDefault();
         onSubmit();
       }}
+      onGoogleSignIn={() => undefined}
       onChangeUserAction={setAction}
       userAction={action}
       usernameInputRef={usernameRef}

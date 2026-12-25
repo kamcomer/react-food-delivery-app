@@ -2,6 +2,7 @@ import { motion, type Variants } from 'framer-motion';
 import { useState } from 'react';
 
 import { useAuth } from '../../contexts/AuthContext';
+import { getGoogleAuthError } from '../../utils/googleAuthError';
 import { isStrongPassword, PASSWORD_REQUIREMENTS } from '../../utils/password';
 import AnimatedButton from '../ui/AnimatedButton';
 import AnimatedModal from '../ui/AnimatedModal';
@@ -33,7 +34,7 @@ export default function AccountSettings({ isOpen, onClose }: AccountSettingsProp
       await signInWithGoogle();
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to sign in with Google');
+      setError(getGoogleAuthError(err));
     } finally {
       setLoading(false);
     }
